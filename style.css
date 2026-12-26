@@ -36,12 +36,12 @@ body {
 
 .control {
     width: 320px;
-    height: 260px;
+    min-height: 260px;
     position: relative;
     margin: 20px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     justify-content: center;
     align-items: center;
 }

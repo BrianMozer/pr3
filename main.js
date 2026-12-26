@@ -1,57 +1,90 @@
 import Pokemon from './pokemon.js';
 import random, { createClickCounter } from './utils.js';
 import { generateLog, renderLog } from './logs.js';
+import { pokemons } from './pokemons.js';
 
-const $btnKick = document.getElementById('btn-kick');
-const $btnSpecial = document.getElementById('btn-special');
+const $control = document.querySelector('.control');
 
-const player1 = new Pokemon({
-    name: 'Pikachu',
-    type: 'electric',
-    hp: 100,
-    selectors: 'character',
-});
-
-const player2 = new Pokemon({
-    name: 'Charmander',
-    type: 'fire',
-    hp: 100,
-    selectors: 'enemy',
-});
-
-const disableButtons = () => {
-    $btnKick.disabled = true;
-    $btnSpecial.disabled = true;
+const clearButtons = () => {
+    const allButtons = document.querySelectorAll('.control .button');
+    allButtons.forEach(($item) => $item.remove());
 };
 
-const makeAttack = (targets, maxDamage) => {
-    for (const target of targets) {
-        if (player1.hp.current === 0 || player2.hp.current === 0) {
-            return;
-        }
-        const opponent = target === player2 ? player1 : player2;
-        target.changeHP(random(maxDamage), (count) => {
-            renderLog(generateLog(target, opponent, count));
+const pickRandomPokemon = (excludeName) => {
+    const pool = excludeName
+        ? pokemons.filter((item) => item.name !== excludeName)
+        : pokemons;
+    return pool[random(pool.length - 1)];
+};
 
-            if (target.hp.current === 0) {
-                disableButtons();
-                alert(`Бідний ${target.name} програв бій!`);
+class Game {
+    startGame = () => {
+        clearButtons();
+        this.player1 = new Pokemon({
+            ...pickRandomPokemon(),
+            selectors: 'player1',
+        });
+        this.spawnEnemy();
+        this.renderAttackButtons();
+    };
+
+    spawnEnemy = () => {
+        this.player2 = new Pokemon({
+            ...pickRandomPokemon(this.player1.name),
+            selectors: 'player2',
+        });
+    };
+
+    showRestartButton = () => {
+        clearButtons();
+        const $btn = document.createElement('button');
+        $btn.classList.add('button');
+        $btn.innerText = 'Почати знову';
+        $btn.addEventListener('click', this.startGame);
+        $control.appendChild($btn);
+    };
+
+    enemyAttack = () => {
+        const { player1, player2 } = this;
+        const firstAttack = player2.attacks[0];
+        const damage = random(firstAttack.maxDamage, firstAttack.minDamage);
+
+        player1.changeHP(damage, (count) => {
+            renderLog(generateLog(player1, player2, count));
+            if (player1.hp.current === 0) {
+                alert(`Бідний ${player1.name} програв бій!`);
+                this.showRestartButton();
             }
         });
-    }
-};
+    };
 
-const kickCount = createClickCounter(7, $btnKick);
-const specialCount = createClickCounter(7, $btnSpecial);
+    renderAttackButtons = () => {
+        this.player1.attacks.forEach((item) => {
+            const $btn = document.createElement('button');
+            $btn.classList.add('button');
+            $btn.innerText = item.name;
+            const btnCount = createClickCounter(item.maxCount, $btn);
 
-$btnKick.addEventListener('click', () => {
-    if (kickCount()) {
-        makeAttack([player1, player2], 20);
-    }
-});
+            $btn.addEventListener('click', () => {
+                if (!btnCount()) {
+                    return;
+                }
+                const damage = random(item.maxDamage, item.minDamage);
+                this.player2.changeHP(damage, (count) => {
+                    renderLog(generateLog(this.player2, this.player1, count));
+                    if (this.player2.hp.current === 0) {
+                        alert(`${this.player2.name} переможений! З'являється новий суперник.`);
+                        this.spawnEnemy();
+                        return;
+                    }
+                    this.enemyAttack();
+                });
+            });
 
-$btnSpecial.addEventListener('click', () => {
-    if (specialCount()) {
-        makeAttack([player2], 40);
-    }
-});
+            $control.appendChild($btn);
+        });
+    };
+}
+
+const game = new Game();
+game.startGame();

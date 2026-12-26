@@ -1,4 +1,4 @@
-const random = (num) => Math.ceil(Math.random() * num);
+const random = (max, min = 0) => Math.floor(Math.random() * (max - min + 1)) + min;
 
 export const createClickCounter = (limit, btn) => {
     const label = btn.innerText;

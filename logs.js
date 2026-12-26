@@ -28,5 +28,5 @@ export const generateLog = (firstPerson, secondPerson, count) => {
         `${firstName} намагався щось сказати, але раптом несподівано ${secondName} з нудьги розбив брову супернику.`,
     ];
 
-    return `${logs[random(logs.length) - 1]} -${count}, [${current}/${total}]`;
+    return `${logs[random(logs.length - 1)]} -${count}, [${current}/${total}]`;
 };
