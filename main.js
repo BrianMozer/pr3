@@ -2,9 +2,7 @@ const $btnKick = document.getElementById('btn-kick');
 const $btnSpecial = document.getElementById('btn-special');
 const $logs = document.querySelector('#logs');
 
-function random(num) {
-    return Math.ceil(Math.random() * num);
-}
+const random = (num) => Math.ceil(Math.random() * num);
 
 function renderHPLife() {
     const {
@@ -35,18 +33,18 @@ function renderHP() {
     this.renderProgressbarHP();
 }
 
-function disableButtons() {
+const disableButtons = () => {
     $btnKick.disabled = true;
     $btnSpecial.disabled = true;
-}
+};
 
-function renderLog(text) {
+const renderLog = (text) => {
     const $p = document.createElement('p');
     $p.innerText = text;
     $logs.insertBefore($p, $logs.children[0]);
-}
+};
 
-function generateLog(firstPerson, secondPerson, count) {
+const generateLog = (firstPerson, secondPerson, count) => {
     const {
         name: firstName,
         hp: { current, total },
@@ -67,7 +65,7 @@ function generateLog(firstPerson, secondPerson, count) {
     ];
 
     return `${logs[random(logs.length) - 1]} -${count}, [${current}/${total}]`;
-}
+};
 
 function changeHP(count) {
     const { name, hp } = this;
@@ -114,26 +112,56 @@ const enemy = {
     changeHP: changeHP,
 };
 
-function makeAttack(targets, maxDamage) {
+const createClickCounter = (limit, btn) => {
+    const label = btn.innerText;
+    let clicks = 0;
+    btn.innerText = `${label} (${limit})`;
+
+    return () => {
+        if (clicks >= limit) {
+            return false;
+        }
+
+        clicks++;
+        const left = limit - clicks;
+        btn.innerText = `${label} (${left})`;
+        console.log(`${label}: кліків ${clicks}, залишилось ${left}`);
+
+        if (left === 0) {
+            btn.disabled = true;
+        }
+
+        return true;
+    };
+};
+
+const makeAttack = (targets, maxDamage) => {
     for (const target of targets) {
         if (character.hp.current === 0 || enemy.hp.current === 0) {
             return;
         }
         target.changeHP(random(maxDamage));
     }
-}
+};
 
-$btnKick.addEventListener('click', function () {
-    makeAttack([character, enemy], 20);
+const kickCount = createClickCounter(7, $btnKick);
+const specialCount = createClickCounter(7, $btnSpecial);
+
+$btnKick.addEventListener('click', () => {
+    if (kickCount()) {
+        makeAttack([character, enemy], 20);
+    }
 });
 
-$btnSpecial.addEventListener('click', function () {
-    makeAttack([enemy], 40);
+$btnSpecial.addEventListener('click', () => {
+    if (specialCount()) {
+        makeAttack([enemy], 40);
+    }
 });
 
-function init() {
+const init = () => {
     character.renderHP();
     enemy.renderHP();
-}
+};
 
 init();
