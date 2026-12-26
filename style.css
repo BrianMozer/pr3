@@ -474,3 +474,16 @@ h1 {
 .action label {
     padding: 6px 0;
 }
+
+.logs {
+    max-width: 720px;
+    margin: 20px auto;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    text-align: left;
+}
+
+.logs p {
+    margin: 6px 0;
+}
