@@ -1,12 +1,59 @@
 const $btnKick = document.getElementById("btn-kick");
 const $btnSpecial = document.getElementById("btn-special");
 
+function random(num) {
+  return Math.ceil(Math.random() * num);
+}
+
+function renderHPLife() {
+  this.elHP.innerText = this.damageHP + " / " + this.defaultHP;
+}
+
+function renderProgressbarHP() {
+  const percent = (this.damageHP / this.defaultHP) * 100;
+  this.elProgressbar.style.width = percent + "%";
+  this.elProgressbar.classList.remove("low", "critical");
+
+  if (percent <= 20) {
+    this.elProgressbar.classList.add("critical");
+  } else if (percent <= 60) {
+    this.elProgressbar.classList.add("low");
+  }
+}
+
+function renderHP() {
+  this.renderHPLife();
+  this.renderProgressbarHP();
+}
+
+function disableButtons() {
+  $btnKick.disabled = true;
+  $btnSpecial.disabled = true;
+}
+
+function changeHP(count) {
+  if (this.damageHP <= count) {
+    this.damageHP = 0;
+    this.renderHP();
+    disableButtons();
+    alert("Бідний " + this.name + " програв бій!");
+    return;
+  }
+
+  this.damageHP -= count;
+  this.renderHP();
+}
+
 const character = {
   name: "Pikachu",
   defaultHP: 100,
   damageHP: 100,
   elHP: document.getElementById("health-character"),
   elProgressbar: document.getElementById("progressbar-character"),
+  renderHP: renderHP,
+  renderHPLife: renderHPLife,
+  renderProgressbarHP: renderProgressbarHP,
+  changeHP: changeHP,
 };
 
 const enemy = {
@@ -15,57 +62,18 @@ const enemy = {
   damageHP: 100,
   elHP: document.getElementById("health-enemy"),
   elProgressbar: document.getElementById("progressbar-enemy"),
+  renderHP: renderHP,
+  renderHPLife: renderHPLife,
+  renderProgressbarHP: renderProgressbarHP,
+  changeHP: changeHP,
 };
-
-function random(num) {
-  return Math.ceil(Math.random() * num);
-}
-
-function renderHPLife(person) {
-  person.elHP.innerText = person.damageHP + " / " + person.defaultHP;
-}
-
-function renderProgressbarHP(person) {
-  const percent = (person.damageHP / person.defaultHP) * 100;
-  person.elProgressbar.style.width = percent + "%";
-  person.elProgressbar.classList.remove("low", "critical");
-
-  if (percent <= 20) {
-    person.elProgressbar.classList.add("critical");
-  } else if (percent <= 60) {
-    person.elProgressbar.classList.add("low");
-  }
-}
-
-function renderHP(person) {
-  renderHPLife(person);
-  renderProgressbarHP(person);
-}
-
-function disableButtons() {
-  $btnKick.disabled = true;
-  $btnSpecial.disabled = true;
-}
-
-function changeHP(count, person) {
-  if (person.damageHP <= count) {
-    person.damageHP = 0;
-    renderHP(person);
-    disableButtons();
-    alert("Бідний " + person.name + " програв бій!");
-    return;
-  }
-
-  person.damageHP -= count;
-  renderHP(person);
-}
 
 function makeAttack(targets, maxDamage) {
   for (let i = 0; i < targets.length; i++) {
     if (character.damageHP === 0 || enemy.damageHP === 0) {
       return;
     }
-    changeHP(random(maxDamage), targets[i]);
+    targets[i].changeHP(random(maxDamage));
   }
 }
 
@@ -78,8 +86,8 @@ $btnSpecial.addEventListener("click", function () {
 });
 
 function init() {
-  renderHP(character);
-  renderHP(enemy);
+  character.renderHP();
+  enemy.renderHP();
 }
 
 init();
